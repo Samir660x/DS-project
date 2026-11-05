@@ -1,0 +1,4 @@
+Integration of Stack4Things and agentic AI
+An AI agent becomes a new client of Stack4Things: given a goal in natural language ("tell me which boards are offline and restart the plugin on the others"), it plans and calls the IoTronic REST API as tools. The project connects two worlds of the course: tool calling is a remote procedure call, and the agent must handle its failures (timeouts, offline boards, partial results of a fleet call). The group must also decide what the agent may do: which operations need a human confirmation, and with which Keystone role the agent runs.
+Minimum result: an agent that lists boards, calls and injects plugins on a board or a fleet through the API, and reports partial failures correctly.
+Extensions: the API exposed to the agent through an MCP server; several agents, one per fleet, that coordinate.
