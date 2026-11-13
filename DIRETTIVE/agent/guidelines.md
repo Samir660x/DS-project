@@ -33,3 +33,8 @@ Direttive operative e vincoli formali estratti dal bando per la conformità di c
 - **Risultato Minimo (Mandatorio):** Deve essere completato integralmente come requisito vincolante.
 - **Estensioni (Opzionali):** Da sviluppare solo successivamente al raggiungimento e alla validazione del risultato minimo.
 
+## 6. Aderenza al Paper di Riferimento
+- **Fonte autoritativa:** Ogni scelta implementativa — metriche, struttura del prompt, tool API, formato degli step, parametri del loop — deve derivare direttamente dal paper di riferimento citato nella Traccia.
+- **Nessuna iniziativa autonoma:** Non aggiungere, modificare o sostituire tecniche, tool o metriche rispetto a quanto specificato nel paper, salvo esplicita indicazione del gruppo o dei docenti.
+- **Dubbi implementativi:** Se il paper non specifica un dettaglio, segnalarlo esplicitamente come domanda aperta prima di procedere con qualsiasi scelta autonoma.
+
