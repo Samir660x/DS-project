@@ -1,15 +1,153 @@
-# DS-project: Integration of Stack4Things and Agentic AI
+# ReAct Agent Built from First Principles
 
-Progetto per il corso di Sistemi Distribuiti incentrato sull'integrazione tra un Agente AI e la piattaforma IoT **Stack4Things / IoTronic**.
+A lightweight ReAct (Reasoning and Acting) agent built in pure Python from first principles, following the ReAct framework (Yao et al., 2023) and taking structural inspiration from HuggingFace `smolagents`.
 
-## Obiettivo del Progetto
-Realizzare un agente AI che operi come client di Stack4Things:
-* Riceve obiettivi in linguaggio naturale dall'operatore.
-* Pianifica ed esegue chiamate alle API REST di IoTronic (utilizzate come *Tools* / *RPC*).
-* Gestisce le anomalie tipiche dei sistemi distribuiti: timeout di rete, board offline, fallimenti parziali su chiamate a flotte (*fleet calls*).
-* Implementa controlli di sicurezza: policy di *Human-in-the-Loop* (HITL) per azioni critiche e principio del minimo privilegio su Keystone (OpenStack RBAC).
+The implementation features an explicit Thought -> Action -> Observation loop with tool execution, step limits, structured JSON logging, and comparative evaluation against direct LLM inference.
 
-## Requisiti Minimi
-1. Listare le board e il rispettivo stato operativo.
-2. Invocare e iniettare plugin su una singola board o su una flotta tramite API.
-3. Gestire e riportare correttamente all'utente i fallimenti parziali.
+---
+
+## Architecture Overview
+
+```
+                      +-------------------+
+                      |    User Query     |
+                      +---------+---------+
+                                |
+                                v
+               +---------------------------------+
+               |          ReAct Loop             |
+               |                                 |
+         +---->| 1. LLM Reasoning (Thought)      |
+         |     | 2. Action Selection / Parsing   |
+         |     +----------------+----------------+
+         |                      |
+         |          +-----------+-----------+
+         |          |                       |
+         |          v                       v
+         |   [Calculator]              [Wikipedia]
+         |          |                       |
+         |          +-----------+-----------+
+         |                      |
+         |                      v
+         +------------ 3. Observation Return
+                                |
+                   (Model decides termination)
+                                |
+                                v
+                      +-------------------+
+                      |   Final Answer    |
+                      +-------------------+
+```
+
+---
+
+## Directory Structure
+
+```
+.
+├── DIRETTIVE/               # Project proposal and guidelines
+├── data/
+│   └── questions.json       # 30 benchmark questions (arithmetic & factual)
+├── src/
+│   ├── __init__.py
+│   ├── agent.py             # Core ReAct agent loop
+│   ├── evaluate.py          # Benchmark runner and metric computation
+│   ├── logger.py            # Structured step logging
+│   ├── model.py             # LLM API client wrapper
+│   ├── prompts.py           # ReAct system prompt template
+│   └── tools/
+│       ├── __init__.py      # Tool abstract class and ToolRegistry
+│       ├── calculator.py    # Safe AST calculator tool
+│       └── wikipedia_search.py # Wikipedia lookup tool
+├── Dockerfile               # Container definition with isolated venv
+├── docker-compose.yml       # Docker compose service definition
+├── requirements.txt         # Dependencies (requests, wikipedia)
+├── .env.example             # Environment variable template
+├── main.py                  # CLI entry point
+└── README.md
+```
+
+---
+
+## Prerequisites & Setup
+
+### Environment Variables
+
+Copy `.env.example` to `.env` and set your HuggingFace user access token:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env`:
+```env
+HF_TOKEN=hf_your_actual_token_here
+```
+
+---
+
+## Running with Docker (Recommended)
+
+The Docker environment sets up an isolated Python virtual environment (`/app/.venv`) inside a lightweight container (`python:3.12-slim`).
+
+### 1. Build the Container Image
+
+```bash
+docker compose build
+```
+
+### 2. Run a Single Question
+
+```bash
+docker compose run --rm react-agent ask "What is 347 * 29 + 158?"
+```
+
+With optional self-reflection:
+```bash
+docker compose run --rm react-agent ask "What is (1250 - 435) / 5?" --self-reflection
+```
+
+### 3. Run the Evaluation Benchmark
+
+Evaluates both the ReAct agent and direct LLM calls across the 30 questions in `data/questions.json`:
+
+```bash
+docker compose run --rm react-agent benchmark --questions data/questions.json --output results/
+```
+
+Outputs will be saved in `./results/`:
+- `results.csv`: Per-question answers, correctness, step count, tool call count, token usage.
+- `summary.json`: Aggregated accuracy, delta, average steps, and average tool calls.
+- `log_q*.json`: Step-by-step traces for each individual question.
+
+---
+
+## Running Locally
+
+If running without Docker:
+
+```bash
+# 1. Create and activate virtual environment
+python -m venv .venv
+source .venv/bin/activate       # On Linux/macOS
+# or: .venv\Scripts\activate   # On Windows
+
+# 2. Install dependencies
+pip install -r requirements.txt
+
+# 3. Export HF token
+export HF_TOKEN="your_token_here"
+# or (Windows PowerShell): $env:HF_TOKEN="your_token_here"
+
+# 4. Run CLI
+python main.py ask "What year was the Eiffel Tower completed?"
+python main.py benchmark --questions data/questions.json --output results/
+```
+
+---
+
+## References
+
+- **Paper:** Yao, S. et al. (2023). *ReAct: Synergizing reasoning and acting in language models*. In Proceedings of ICLR. [arXiv:2210.03629](https://arxiv.org/abs/2210.03629).
+- **Reference Library:** HuggingFace `smolagents` ([github.com/huggingface/smolagents](https://github.com/huggingface/smolagents)).
+

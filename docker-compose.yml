@@ -1,0 +1,9 @@
+services:
+  react-agent:
+    build: .
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./results:/app/results
+
