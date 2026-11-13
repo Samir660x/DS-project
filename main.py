@@ -37,7 +37,7 @@ def main():
     bench_parser.add_argument("--output", type=str, default="results")
 
     for sub in [ask_parser, bench_parser]:
-        sub.add_argument("--model", default="Qwen/Qwen2.5-7B-Instruct")
+        sub.add_argument("--model", default=None, help="LLM model identifier")
         sub.add_argument("--max-steps", type=int, default=8)
         sub.add_argument("--temperature", type=float, default=0.0)
         sub.add_argument("--max-tokens", type=int, default=1024)

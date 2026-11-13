@@ -88,15 +88,29 @@ HF_TOKEN=hf_your_actual_token_here
 
 ## Running with Docker (Recommended)
 
-The Docker environment sets up an isolated Python virtual environment (`/app/.venv`) inside a lightweight container (`python:3.12-slim`).
+The environment runs two coordinated containers:
+- **`ollama`**: Runs local open-source LLMs (e.g. `qwen2.5:7b`) with volume persistence for weights.
+- **`react-agent`**: Executes the ReAct agent in an isolated Python 3.12 virtual environment (`/app/.venv`).
 
-### 1. Build the Container Image
+### 1. Start Ollama and Pull the Model
 
+Start the Ollama daemon:
 ```bash
-docker compose build
+docker compose up -d ollama
 ```
 
-### 2. Run a Single Question
+Pull the 7B model inside the Ollama container (only needed once):
+```bash
+docker compose exec ollama ollama pull qwen2.5:7b
+```
+
+### 2. Build the Agent Image
+
+```bash
+docker compose build react-agent
+```
+
+### 3. Run a Single Question
 
 ```bash
 docker compose run --rm react-agent ask "What is 347 * 29 + 158?"
@@ -107,7 +121,7 @@ With optional self-reflection:
 docker compose run --rm react-agent ask "What is (1250 - 435) / 5?" --self-reflection
 ```
 
-### 3. Run the Evaluation Benchmark
+### 4. Run the Evaluation Benchmark
 
 Evaluates both the ReAct agent and direct LLM calls across the 30 questions in `data/questions.json`:
 
