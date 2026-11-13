@@ -73,16 +73,22 @@ The implementation features an explicit Thought -> Action -> Observation loop wi
 
 ### Environment Variables
 
-Copy `.env.example` to `.env` and set your HuggingFace user access token:
+By default, the project runs locally using the containerized **Ollama** service with `qwen2.5:7b`, requiring no API keys.
+
+Copy `.env.example` to `.env`:
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env`:
+The default `.env` is pre-configured for the Docker Ollama service:
 ```env
-HF_TOKEN=hf_your_actual_token_here
+LLM_API_KEY=ollama
+LLM_API_URL=http://ollama:11434/v1/chat/completions
+LLM_MODEL=qwen2.5:7b
 ```
+
+*(Optional)* If you wish to use an external cloud provider instead of local Ollama (e.g. Groq, OpenRouter, or Hugging Face), update the variables in `.env` as documented in [.env.example](file:///d:/OneDrive%20-%20unime.it/Roba_Mia/Magistrale/2Anno/Dystributed_System_project/.env.example).
 
 ---
 
@@ -149,9 +155,14 @@ source .venv/bin/activate       # On Linux/macOS
 # 2. Install dependencies
 pip install -r requirements.txt
 
-# 3. Export HF token
-export HF_TOKEN="your_token_here"
-# or (Windows PowerShell): $env:HF_TOKEN="your_token_here"
+# 3. Configure LLM endpoint (e.g. local Ollama running on host)
+export LLM_API_KEY="ollama"
+export LLM_API_URL="http://localhost:11434/v1/chat/completions"
+export LLM_MODEL="qwen2.5:7b"
+# or (Windows PowerShell):
+# $env:LLM_API_KEY="ollama"
+# $env:LLM_API_URL="http://localhost:11434/v1/chat/completions"
+# $env:LLM_MODEL="qwen2.5:7b"
 
 # 4. Run CLI
 python main.py ask "What year was the Eiffel Tower completed?"
