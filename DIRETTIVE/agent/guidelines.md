@@ -38,3 +38,27 @@ Direttive operative e vincoli formali estratti dal bando per la conformità di c
 - **Nessuna iniziativa autonoma:** Non aggiungere, modificare o sostituire tecniche, tool o metriche rispetto a quanto specificato nel paper, salvo esplicita indicazione del gruppo o dei docenti.
 - **Dubbi implementativi:** Se il paper non specifica un dettaglio, segnalarlo esplicitamente come domanda aperta prima di procedere con qualsiasi scelta autonoma.
 
+## 7. Direttive Architetturali e Standard di Codice (Specifiche di Progetto)
+- **Containerizzazione Completa:**
+  - L'intero ambiente deve essere incapsulato in un container Docker autosufficiente.
+  - Il container deve includere il modello open-source scaricato direttamente da Hugging Face (es. serie `Qwen/Qwen2.5`), l'interprete Python, tutte le dipendenze e gli script necessari all'esecuzione e al benchmark del progetto.
+- **Aderenza a Lab 1 (`Lab1_Student_Handout.pdf`):**
+  - Il codice deve seguire rigorosamente l'approccio e le tecniche presentate nel PDF del Laboratorio 1:
+    - Caricamento locale del modello via libreria Hugging Face `transformers` (gestione chat template, greedy decoding con `temperature=0`, slicing dei nuovi token).
+    - Gestione delle stop strings (`stop=["Observation:"]`) per impedire allucinazioni di output dei tool.
+    - Loop ReAct strutturato nel formato a blocchi standard:
+      ```text
+      Thought: ...
+      Action: <tool_name>
+      Action Input: {"param": "value"}
+      Observation: ...
+      Final Answer: ...
+      ```
+    - Gestione degli errori di parsing con invio di messaggio di correzione formato (`FORMAT_REMINDER`).
+    - Tool di calcolo basato su analisi dell'albero sintattico (`ast`).
+- **Qualità del Codice e Convenzioni:**
+  - Il codice deve essere semplice, modulare, pulito e altamente leggibile.
+  - Nomi di variabili, funzioni e classi devono essere auto-esplicativi.
+  - I commenti nel codice devono essere brevi, tecnici, non ridondanti e scritti rigorosamente in lingua inglese.
+
+
