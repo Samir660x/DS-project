@@ -1,0 +1,22 @@
+services:
+  react-agent:
+    build:
+      context: .
+      args:
+        HF_TOKEN: ${HF_TOKEN:-}
+    container_name: react-agent
+    volumes:
+      - ./data:/app/data
+      - ./results:/app/results
+    environment:
+      - PYTHONUNBUFFERED=1
+    # Optional GPU reservation: connects NVIDIA GPUs if container toolkit is installed.
+    # Automatically falls back to host CPU if GPU is not available.
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+

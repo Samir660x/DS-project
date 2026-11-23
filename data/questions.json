@@ -1,0 +1,213 @@
+[
+  {
+    "id": 1,
+    "type": "arithmetic",
+    "category": "Arithmetic Multi-step",
+    "question": "What is (45 * 18) + (2^8 - 134) / 4?",
+    "ground_truth": "840.5"
+  },
+  {
+    "id": 2,
+    "type": "arithmetic",
+    "category": "Arithmetic Multi-step",
+    "question": "What is (1250 - 435) / 5 + 32 * 6?",
+    "ground_truth": "355"
+  },
+  {
+    "id": 3,
+    "type": "arithmetic",
+    "category": "Arithmetic Multi-step",
+    "question": "What is 15 * 84 - 360 / 6 + 2**5?",
+    "ground_truth": "1232"
+  },
+  {
+    "id": 4,
+    "type": "arithmetic",
+    "category": "Arithmetic Multi-step",
+    "question": "Calculate (347 * 29 + 158) / 3.",
+    "ground_truth": "3407"
+  },
+  {
+    "id": 5,
+    "type": "arithmetic",
+    "category": "Arithmetic Multi-step",
+    "question": "What is 24 * 35 / 7 + 19 * 8 - 45?",
+    "ground_truth": "227"
+  },
+  {
+    "id": 6,
+    "type": "arithmetic",
+    "category": "Arithmetic Multi-step",
+    "question": "What is (89 + 111) * (45 - 20) / 25?",
+    "ground_truth": "200"
+  },
+  {
+    "id": 7,
+    "type": "economic",
+    "category": "Economic and Financial",
+    "question": "A company has revenues of 500000 euros and total costs of 380000 euros. What is its operating profit margin in percentage?",
+    "ground_truth": "24"
+  },
+  {
+    "id": 8,
+    "type": "economic",
+    "category": "Economic and Financial",
+    "question": "Calculate the simple interest earned on a principal of 15000 euros at an annual interest rate of 4% over 5 years.",
+    "ground_truth": "3000"
+  },
+  {
+    "id": 9,
+    "type": "economic",
+    "category": "Economic and Financial",
+    "question": "A business has fixed costs of 12000 euros, selling price of 50 euros per unit, and variable costs of 20 euros per unit. What is the break-even point in units?",
+    "ground_truth": "400"
+  },
+  {
+    "id": 10,
+    "type": "economic",
+    "category": "Economic and Financial",
+    "question": "An invoice shows a total gross amount of 1220 euros including a 22% VAT rate. What is the net taxable amount before VAT?",
+    "ground_truth": "1000"
+  },
+  {
+    "id": 11,
+    "type": "economic",
+    "category": "Economic and Financial",
+    "question": "An investment of 8000 euros yields an annual simple interest rate of 7.5% for 3 years. What is the total final capital (principal plus interest)?",
+    "ground_truth": "9800"
+  },
+  {
+    "id": 12,
+    "type": "economic",
+    "category": "Economic and Financial",
+    "question": "A merchant buys stock for 6400 euros and sells it for 8000 euros. What is the markup percentage on original cost?",
+    "ground_truth": "25"
+  },
+  {
+    "id": 13,
+    "type": "history_science",
+    "category": "History and Science",
+    "question": "In what year was the Maastricht Treaty signed by the members of the European Community?",
+    "ground_truth": "1992"
+  },
+  {
+    "id": 14,
+    "type": "history_science",
+    "category": "History and Science",
+    "question": "Who was the Scottish physician and microbiologist who discovered penicillin in 1928?",
+    "ground_truth": "Alexander Fleming"
+  },
+  {
+    "id": 15,
+    "type": "history_science",
+    "category": "History and Science",
+    "question": "In which year were the first modern Olympic Games held in Athens?",
+    "ground_truth": "1896"
+  },
+  {
+    "id": 16,
+    "type": "history_science",
+    "category": "History and Science",
+    "question": "Who proposed the general theory of relativity in 1915?",
+    "ground_truth": "Albert Einstein"
+  },
+  {
+    "id": 17,
+    "type": "history_science",
+    "category": "History and Science",
+    "question": "In what year did Dmitri Mendeleev publish the first widely recognized periodic table?",
+    "ground_truth": "1869"
+  },
+  {
+    "id": 18,
+    "type": "history_science",
+    "category": "History and Science",
+    "question": "In which year did the Apollo 11 mission achieve the first human landing on the Moon?",
+    "ground_truth": "1969"
+  },
+  {
+    "id": 19,
+    "type": "geography_politics",
+    "category": "Institutions and Geography",
+    "question": "What is the federal capital city of Australia?",
+    "ground_truth": "Canberra"
+  },
+  {
+    "id": 20,
+    "type": "geography_politics",
+    "category": "Institutions and Geography",
+    "question": "In which city is the seat of the International Court of Justice located?",
+    "ground_truth": "The Hague"
+  },
+  {
+    "id": 21,
+    "type": "geography_politics",
+    "category": "Institutions and Geography",
+    "question": "What is the official elevation of Mount Kilimanjaro in meters above sea level?",
+    "ground_truth": "5895"
+  },
+  {
+    "id": 22,
+    "type": "geography_politics",
+    "category": "Institutions and Geography",
+    "question": "What is the capital city of Canada?",
+    "ground_truth": "Ottawa"
+  },
+  {
+    "id": 23,
+    "type": "geography_politics",
+    "category": "Institutions and Geography",
+    "question": "In which German city is the seat of the European Central Bank located?",
+    "ground_truth": "Frankfurt"
+  },
+  {
+    "id": 24,
+    "type": "geography_politics",
+    "category": "Institutions and Geography",
+    "question": "Which country possesses the longest overall coastline in the world?",
+    "ground_truth": "Canada"
+  },
+  {
+    "id": 25,
+    "type": "hybrid",
+    "category": "Multi-hop Hybrid",
+    "question": "The French Revolution started in 1789 and World War II ended in 1945. How many years passed between 1789 and 1945?",
+    "ground_truth": "156"
+  },
+  {
+    "id": 26,
+    "type": "hybrid",
+    "category": "Multi-hop Hybrid",
+    "question": "The Eiffel Tower was completed in 1889 and the Empire State Building was completed in 1931. How many years passed between their completion dates?",
+    "ground_truth": "42"
+  },
+  {
+    "id": 27,
+    "type": "hybrid",
+    "category": "Multi-hop Hybrid",
+    "question": "Mont Blanc has an elevation of 4809 meters and Mount Everest has an elevation of 8848 meters. What is the difference in elevation between Mount Everest and Mont Blanc in meters?",
+    "ground_truth": "4039"
+  },
+  {
+    "id": 28,
+    "type": "hybrid",
+    "category": "Multi-hop Hybrid",
+    "question": "The RMS Titanic sank in 1912 and its shipwreck was discovered in 1985. How many years elapsed between the sinking and the discovery?",
+    "ground_truth": "73"
+  },
+  {
+    "id": 29,
+    "type": "hybrid",
+    "category": "Multi-hop Hybrid",
+    "question": "The First Council of Nicaea occurred in 325 AD and the Fall of Constantinople occurred in 1453 AD. How many years elapsed between these two milestones?",
+    "ground_truth": "1128"
+  },
+  {
+    "id": 30,
+    "type": "hybrid",
+    "category": "Multi-hop Hybrid",
+    "question": "The Suez Canal opened in 1869 and the Panama Canal opened in 1914. How many years after the opening of the Suez Canal was the Panama Canal opened?",
+    "ground_truth": "45"
+  }
+]
+

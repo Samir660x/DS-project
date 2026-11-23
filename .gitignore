@@ -32,6 +32,10 @@ venv.bak/
 # Logs
 *.log
 
+# Benchmark outputs
+results/*
+!results/.gitkeep
+
 # IDE & OS
 .vscode/
 .idea/
