@@ -167,6 +167,26 @@ docker run --gpus all --rm -v $(pwd)/results:/app/results react-agent benchmark
 ```
 On machines without an NVIDIA GPU, execution automatically defaults to CPU without runtime errors.
 
+#### Step 6: Reusing a Container Across Multiple Commands
+
+To avoid creating a new container for every command, either open an interactive shell or keep a persistent container running in the background:
+
+```bash
+# Option A: Interactive shell session
+docker compose run --rm --entrypoint bash react-agent
+# Inside the container:
+python main.py ask "What is the capital of Australia?"
+python main.py benchmark --questions data/questions.json --output results/
+
+# Option B: Persistent background container
+docker compose run -d --name react-dev --entrypoint sleep react-agent infinity
+docker exec -it react-dev python main.py ask "What is the capital of Australia?"
+docker exec -it react-dev python main.py benchmark --questions data/questions.json --output results/
+docker exec -it react-dev python main.py benchmark --questions data/questions.json --output results/ --self-reflection
+# Stop and remove when done:
+docker rm -f react-dev
+```
+
 ---
 
 ### 7.2 Running Locally

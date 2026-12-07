@@ -33,8 +33,8 @@ def check_numeric_match(predicted: str, ground_truth: str, tolerance: float = 0.
 
 
 def check_factual_match(predicted: str, ground_truth: str) -> bool:
-    norm_pred = normalize_text(predicted)
-    norm_gt = normalize_text(ground_truth)
+    norm_pred = normalize_text(re.sub(r"(?<=\d),(?=\d)", "", predicted))
+    norm_gt = normalize_text(re.sub(r"(?<=\d),(?=\d)", "", ground_truth))
     return norm_gt in norm_pred
 
 
