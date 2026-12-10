@@ -4,216 +4,131 @@
 [![Docker](https://img.shields.io/badge/docker-ready-green.svg)](https://www.docker.com/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-yellow.svg)](https://opensource.org/licenses/Apache-2.0)
 
-An autonomous reasoning and tool-calling agent implementing the **ReAct (Reasoning and Acting)** framework from first principles without high-level agent libraries. Designed for local execution with open Hugging Face models (e.g., `Qwen/Qwen2.5-1.5B-Instruct`), AST-based safe evaluation, and containerized deployment.
+Local **ReAct (Reasoning and Acting)** agent implemented from first principles with Hugging Face `transformers` (`Qwen/Qwen2.5-1.5B-Instruct`), an AST-safe calculator, and a Wikipedia search tool.
 
 ---
 
-## 1. Abstract
+## Project Structure
 
-Language models struggle with multi-step arithmetic reasoning and factual knowledge obsolescence. The ReAct paradigm addresses these limitations by interleaving verbal reasoning traces (`Thought`) with deterministic tool executions (`Action`) and external feedback (`Observation`). In this project, we implement a ReAct agent from first principles using local open-weight language models via Hugging Face `transformers`. We evaluate the agent against direct greedy inference across a balanced benchmark of 30 questions covering arithmetic, financial calculus, history, science, geography, and multi-hop hybrid tasks. Experimental results highlight trade-offs in accuracy, latency, and reasoning step overhead.
-
----
-
-## 2. Introduction
-
-Standard large language models (LLMs) operate as closed-loop token predictors prone to arithmetic hallucination and factual drift. While external tool augmentations have gained popularity through comprehensive frameworks (e.g., LangChain, SmolAgents), framework abstractions obscure internal state transitions and error recovery semantics.
-
-This project implements an end-to-end ReAct agent from foundational primitives following the University of Messina *Agentic AI and Multiagent Systems* Laboratory 1 specification:
-1. **Local Weight Execution**: Zero external API dependencies via Hugging Face `transformers` greedy decoding.
-2. **Deterministic Tool Integration**: An AST-isolated mathematical calculator and an entity-grounded Wikipedia interface.
-3. **Robust Syntax Parsing**: State recovery via format reminders upon generation violations.
-4. **Self-Reflection Verification**: An optional post-generation critical review step.
+- `main.py` — CLI entry point (`ask`, `benchmark`)
+- `react_agent.py` — ReAct loop (`Thought -> Action -> Observation`), syntax recovery, optional self-reflection
+- `llm.py` — `LocalLLM` wrapper (auto device `cuda -> mps -> cpu`, greedy decoding, `stop_strings=["Observation:"]`)
+- `evaluate.py` — Benchmark runner comparing ReAct Agent vs Direct LLM
+- `config.py` — Model, path, and step-limit (`MAX_STEPS=8`) constants
+- `src/tools/calculator.py` — AST-based arithmetic evaluator (`sqrt`, `abs`, `round`)
+- `src/tools/wikipedia_search.py` — Wikipedia API entity lookup
+- `data/questions.json` — 30-question evaluation benchmark across 5 categories
+- `tests/test_components.py` — Unit tests using `FakeLLM` (no model download required)
 
 ---
 
-## 3. Related Work
+## 1. Setup and Execution with Docker (Recommended)
 
-- **ReAct (Yao et al., 2023)**: Demonstrated that synergizing reasoning and acting enables models to induce, track, and update action plans while handling exceptions.
-- **Toolformer (Schick et al., 2023)**: Trained models to self-determine when and how to call external APIs.
-- **Hugging Face smolagents**: Minimalist library demonstrating lightweight agent loops, contrasting code-agents against JSON tool-calling agents.
+The container bundles Python 3.12 (`/app/.venv`) and pre-downloads the model weights at build time.
 
----
-
-## 4. Method
-
-### 4.1 System Architecture
-
-The architecture consists of four tightly decoupled modules:
-- **`LocalLLM` (`llm.py`)**: Manages model loading, automatic hardware detection (`cuda` -> `mps` -> `cpu`), chat templating, greedy decoding (`temperature=0`), and generation truncation via `stop_strings=["Observation:"]`.
-- **`ReActAgent` (`react_agent.py`)**: Controls the `Thought -> Action -> Observation` state loop, message history aggregation, format recovery, and terminal conditions.
-- **Tool Registry (`src/tools/`)**:
-  - `calculator`: Abstract Syntax Tree (`ast`) evaluator restricting operations to safe arithmetic nodes and mathematical functions (`sqrt`, `abs`, `round`), completely eliminating code-injection vectors (`eval`).
-  - `wikipedia_search`: Structured query retrieval using the standard Wikipedia API with disambiguation handling.
-- **Benchmark Evaluator (`evaluate.py`)**: Quantitative framework evaluating accuracy, execution latency, step count, and tool breakdown against direct inference.
-
-```
-       +--------------------------------------------------+
-       |                   User Prompt                    |
-       +--------------------------------------------------+
-                                |
-                                v
-               +----------------------------------+
-               |     ReAct Reasoning Loop         |
-               |                                  |
-               |  1. Thought Generation           |
-               |  2. Action & Input Parsing       |
-               +----------------------------------+
-                     /                      \
-      [Tool Invocations]              [Terminal Answer]
-            /        \                        |
-           v          v                       v
-     +----------+  +-----------+     +------------------+
-     |Calculator|  | Wikipedia |     | Optional Self-   |
-     |  (AST)   |  |  Search   |     | Reflection Review|
-     +----------+  +-----------+     +------------------+
-           \          /                       |
-            v        v                        v
-       +------------------+          +------------------+
-       |   Observation    |          |   Final Output   |
-       +------------------+          +------------------+
-```
-
-### 4.2 Interaction Format
-
-The agent enforces a strict block format:
-```text
-Thought: <step-by-step reasoning>
-Action: <tool_name>
-Action Input: {"param_name": "value"}
-Observation: <external environment result>
-...
-Final Answer: <concise answer>
-```
-
-When a syntax violation occurs, the agent appends a `FORMAT_REMINDER` system turn, prompting the model to re-align its output structure without terminating execution.
-
----
-
-## 5. Experiments and Results
-
-### 5.1 Benchmark Dataset
-
-The evaluation suite (`data/questions.json`) contains 30 questions partitioned into 5 balanced categories (6 questions each):
-1. **Arithmetic Multi-step**: Operator precedence, large multipliers, and powers.
-2. **Economic and Financial**: Margins, simple interest, break-even units, and VAT extraction.
-3. **History and Science**: Precision years, discoverers, and scientific milestones.
-4. **Institutions and Geography**: Capitals, institutional seats, and geographical elevations.
-5. **Multi-hop Hybrid**: Combined retrieval and numerical computation.
-
-### 5.2 Evaluation Metrics
-
-1. **Accuracy ($Acc$)**:
-   - Numerical: Absolute tolerance $|y_{pred} - y_{gt}| \le 0.01$.
-   - Factual: Text normalization and key entity substring containment.
-2. **Mean Latency ($T_{avg}$)**: High-resolution timing via `time.perf_counter()`.
-3. **Tool Invocations ($N_{tools}$)**: Total and per-tool count (`calculator` vs `wikipedia_search`).
-4. **Reasoning Steps ($N_{steps}$)**: Completed iterations before terminal `Final Answer`.
-
----
-
-## 6. Limitations and Ethical Considerations
-
-- **Compute & Latency Overhead**: The sequential ReAct loop invokes the language model multiple times per query, increasing wall-clock inference time compared to single-pass direct decoding.
-- **Context Length Scaling**: Multi-turn history grows linearly with step count, requiring context management for lengthy multi-hop traces.
-- **Safety Sandboxing**: All arithmetic evaluations are restricted to AST safe nodes to prevent arbitrary code execution on host environments.
-
----
-
-## 7. Setup and Execution
-
-### 7.1 Running with Docker (Recommended)
-
-The container encapsulates Python 3.12 in an isolated virtual environment (`/app/.venv`) with pre-downloaded model weights.
-
-#### Step 1: Configure Environment
+### 1.1 Configure and Build
 
 ```bash
 cp .env.example .env
-# Edit .env and insert your Hugging Face Token (if required for downloads)
-```
-
-#### Step 2: Build the Container
-
-```bash
+# Optional: add your Hugging Face token to .env if required for downloads
 docker compose build
 ```
 
-#### Step 3: Run Single Query
+### 1.2 Run a Single Query
 
 ```bash
-# Ask a single question
+# Standard ReAct execution
 docker compose run --rm react-agent ask "What is (45 * 18) + (2^8 - 134) / 4?"
 
-# Ask with self-reflection enabled
+# With post-generation self-reflection
 docker compose run --rm react-agent ask "Calculate simple interest on 15000 at 4% for 5 years." --self-reflection
 ```
 
-#### Step 4: Run Full Evaluation Benchmark
+### 1.3 Reproduce Reported Benchmark Results
 
 ```bash
+# Baseline (reproduces Section 3)
 docker compose run --rm react-agent benchmark --questions data/questions.json --output results/
+
+# Optional: with self-reflection
+docker compose run --rm react-agent benchmark --questions data/questions.json --output results/ --self-reflection
 ```
 
-Results are saved to:
-- `results/results.csv`: Detailed itemized per-question records.
-- `results/summary.json`: Aggregate metrics and category breakdowns.
-- `results/log_q*.json`: Complete execution traces for every individual question.
+Outputs are written to:
+- `results/results.csv` — Per-question records
+- `results/summary.json` — Aggregate metrics and category breakdown
+- `results/log_q*.json` — Full execution traces
 
-#### Step 5: GPU Acceleration (Optional)
+### 1.4 GPU Acceleration (Optional)
 
-The image includes standard PyTorch with CUDA runtime. If NVIDIA Container Toolkit is installed, launch with:
+If NVIDIA Container Toolkit is available:
 ```bash
 docker run --gpus all --rm -v $(pwd)/results:/app/results react-agent benchmark
 ```
-On machines without an NVIDIA GPU, execution automatically defaults to CPU without runtime errors.
+Without an NVIDIA GPU, execution falls back to CPU automatically.
 
-#### Step 6: Reusing a Container Across Multiple Commands
-
-To avoid creating a new container for every command, either open an interactive shell or keep a persistent container running in the background:
+### 1.5 Reuse a Container Across Multiple Commands
 
 ```bash
-# Option A: Interactive shell session
+# Option A: Interactive shell
 docker compose run --rm --entrypoint bash react-agent
-# Inside the container:
 python main.py ask "What is the capital of Australia?"
 python main.py benchmark --questions data/questions.json --output results/
 
 # Option B: Persistent background container
 docker compose run -d --name react-dev --entrypoint sleep react-agent infinity
 docker exec -it react-dev python main.py ask "What is the capital of Australia?"
+docker exec -it react-dev python -m unittest tests/test_components.py -v
 docker exec -it react-dev python main.py benchmark --questions data/questions.json --output results/
-docker exec -it react-dev python main.py benchmark --questions data/questions.json --output results/ --self-reflection
-# Stop and remove when done:
-docker rm -f react-dev
+
+# Cleanup
+docker stop react-dev && docker rm react-dev
 ```
 
 ---
 
-### 7.2 Running Locally
+## 2. Local Setup and Execution
 
 ```bash
 # 1. Create and activate Python 3.12 virtual environment
 python -m venv .venv
-source .venv/bin/activate       # On Linux/macOS
-# or: .venv\Scripts\Activate.ps1   # On Windows
+source .venv/bin/activate          # Linux/macOS
+# .venv\Scripts\Activate.ps1       # Windows PowerShell
 
 # 2. Install dependencies
 pip install --upgrade pip
 pip install -r requirements.txt
 
-# 3. Run component test suite
+# 3. Run unit tests (no model required)
 python -m unittest tests/test_components.py -v
 
-# 4. Run CLI
+# 4. Run single query
 python main.py ask "What is the capital of Australia?"
+
+# 5. Reproduce reported benchmark results
 python main.py benchmark --questions data/questions.json --output results/
+python main.py benchmark --questions data/questions.json --output results/ --self-reflection
 ```
 
 ---
 
-## 8. References
+## 3. Reported Benchmark Results
 
-- Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., & Cao, Y. (2023). *ReAct: Synergizing Reasoning and Acting in Language Models*. In International Conference on Learning Representations (ICLR). [arXiv:2210.03629](https://arxiv.org/abs/2210.03629).
-- Schick, T., Dwivedi-Yu, J., Dessì, R., Raileanu, R., Lomeli, M., Zettlemoyer, L., Cancedda, N., & Scialom, T. (2023). *Toolformer: Language Models Can Teach Themselves to Use Tools*. In NeurIPS.
-- University of Messina, Department of Engineering. *Lab 1: Building LLM agents with local Hugging Face models*. Course on Agentic AI and Multiagent Systems.
+Baseline results on `Qwen/Qwen2.5-1.5B-Instruct` (`MAX_STEPS=8`, greedy decoding, without `--self-reflection`), recorded in `results/summary.json`:
 
+| Metric | ReAct Agent | Direct LLM | Delta |
+| :--- | :---: | :---: | :---: |
+| **Overall Accuracy** | **0.8667 (26/30)** | 0.5667 (17/30) | **+0.3000 (+9)** |
+| **Mean Latency** | 7.01 s | 0.14 s | +6.87 s |
+| **Mean Steps** | 2.77 | — | — |
+| **Mean Tool Calls** | 1.80 | — | — |
+
+| Category | Total | ReAct Agent | Direct LLM |
+| :--- | :---: | :---: | :---: |
+| Arithmetic Multi-step | 6 | **6 / 6** | 0 / 6 |
+| Economic and Financial | 6 | **5 / 6** | 2 / 6 |
+| History and Science | 6 | 5 / 6 | **6 / 6** |
+| Institutions and Geography | 6 | 4 / 6 | **6 / 6** |
+| Multi-hop Hybrid | 6 | **6 / 6** | 3 / 6 |
+
+With `--self-reflection`, overall accuracy remains `0.8667` (26/30): Q13 is fixed, while Q7 regresses.

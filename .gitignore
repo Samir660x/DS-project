@@ -40,3 +40,4 @@ results/*
 .vscode/
 .idea/
 .DS_Store
+context.txt
