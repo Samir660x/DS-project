@@ -35,6 +35,9 @@ def main():
     bench_parser.add_argument(
         "--limit", type=int, default=None, help="Limit number of questions to evaluate (for quick test)"
     )
+    bench_parser.add_argument(
+        "--runs", type=int, default=1, help="Number of benchmark runs for latency statistics (mean, std, 95% CI)"
+    )
 
     args = parser.parse_args()
 
@@ -70,6 +73,7 @@ def main():
             questions_path=Path(args.questions),
             output_dir=Path(args.output),
             limit=args.limit,
+            runs=args.runs,
         )
 
     else:

@@ -47,17 +47,17 @@ docker compose run --rm react-agent ask "Calculate simple interest on 15000 at 4
 ### 1.3 Reproduce Reported Benchmark Results
 
 ```bash
-# Baseline (reproduces Section 3)
-docker compose run --rm react-agent benchmark --questions data/questions.json --output results/
+# Baseline (5 runs, reproduces Section 3.1)
+docker compose run --rm react-agent benchmark --questions data/questions.json --output results/runs_baseline --runs 5
 
-# Optional: with self-reflection
-docker compose run --rm react-agent benchmark --questions data/questions.json --output results/ --self-reflection
+# Self-reflection (5 runs, reproduces Section 3.2)
+docker compose run --rm react-agent benchmark --questions data/questions.json --output results/runs_self_reflection --self-reflection --runs 5
 ```
 
-Outputs are written to:
-- `results/results.csv` — Per-question records
-- `results/summary.json` — Aggregate metrics and category breakdown
-- `results/log_q*.json` — Full execution traces
+Outputs are written to the specified `--output` directory:
+- `results.csv` (or `results_run{i}.csv` when `--runs > 1`) — Per-question records
+- `summary.json` — Aggregate metrics, latency statistics (mean, std, 95% CI), and category breakdown
+- `log_q*.json` (or `log_run{i}_q*.json` when `--runs > 1`) — Full execution traces
 
 ### 1.4 GPU Acceleration (Optional)
 
@@ -105,22 +105,45 @@ python -m unittest tests/test_components.py -v
 # 4. Run single query
 python main.py ask "What is the capital of Australia?"
 
-# 5. Reproduce reported benchmark results
-python main.py benchmark --questions data/questions.json --output results/
-python main.py benchmark --questions data/questions.json --output results/ --self-reflection
+# 5. Reproduce reported benchmark results (5 runs each)
+python main.py benchmark --questions data/questions.json --output results/runs_baseline --runs 5
+python main.py benchmark --questions data/questions.json --output results/runs_self_reflection --self-reflection --runs 5
 ```
 
 ---
 
 ## 3. Reported Benchmark Results
 
-Baseline results on `Qwen/Qwen2.5-1.5B-Instruct` (`MAX_STEPS=8`, greedy decoding, without `--self-reflection`), recorded in `results/summary.json`:
+### 3.1 Baseline (without `--self-reflection`, 5 runs)
+
+Evaluated on `Qwen/Qwen2.5-1.5B-Instruct` (`MAX_STEPS=8`, greedy decoding, `runs=5`), recorded in `results/runs_baseline/summary.json`:
 
 | Metric | ReAct Agent | Direct LLM | Delta |
 | :--- | :---: | :---: | :---: |
 | **Overall Accuracy** | **0.8667 (26/30)** | 0.5667 (17/30) | **+0.3000 (+9)** |
-| **Mean Latency** | 7.01 s | 0.14 s | +6.87 s |
-| **Mean Steps** | 2.77 | — | — |
+| **Latency (mean ± std)** | 6.8674 s ± 0.5949 s | 0.1525 s ± 0.0030 s | +6.7149 s |
+| **Latency 95% CI** | [6.1289, 7.6059] s (± 0.7385 s) | [0.1488, 0.1563] s (± 0.0037 s) | — |
+| **Mean Steps** | 2.63 | — | — |
+| **Mean Tool Calls** | 1.67 | — | — |
+
+| Category | Total | ReAct Agent | Direct LLM |
+| :--- | :---: | :---: | :---: |
+| Arithmetic Multi-step | 6 | **6 / 6** | 0 / 6 |
+| Economic and Financial | 6 | **6 / 6** | 2 / 6 |
+| History and Science | 6 | 4 / 6 | **6 / 6** |
+| Institutions and Geography | 6 | 4 / 6 | **6 / 6** |
+| Multi-hop Hybrid | 6 | **6 / 6** | 3 / 6 |
+
+### 3.2 Self-Reflection (`--self-reflection`, 5 runs)
+
+Evaluated with the same model and settings plus `--self-reflection` (`runs=5`), recorded in `results/runs_self_reflection/summary.json`:
+
+| Metric | ReAct Agent | Direct LLM | Delta |
+| :--- | :---: | :---: | :---: |
+| **Overall Accuracy** | **0.8667 (26/30)** | 0.5667 (17/30) | **+0.3000 (+9)** |
+| **Latency (mean ± std)** | 7.0081 s ± 0.9672 s | 0.1534 s ± 0.0064 s | +6.8547 s |
+| **Latency 95% CI** | [5.8073, 8.2088] s (± 1.2007 s) | [0.1454, 0.1613] s (± 0.0079 s) | — |
+| **Mean Steps** | 2.73 | — | — |
 | **Mean Tool Calls** | 1.80 | — | — |
 
 | Category | Total | ReAct Agent | Direct LLM |
@@ -131,4 +154,4 @@ Baseline results on `Qwen/Qwen2.5-1.5B-Instruct` (`MAX_STEPS=8`, greedy decoding
 | Institutions and Geography | 6 | 4 / 6 | **6 / 6** |
 | Multi-hop Hybrid | 6 | **6 / 6** | 3 / 6 |
 
-With `--self-reflection`, overall accuracy remains `0.8667` (26/30): Q13 is fixed, while Q7 regresses.
+Overall accuracy matches the baseline (`0.8667`, 26/30): in `results_run5.csv`, Q13 is fixed while Q7 regresses. The 95% latency confidence intervals overlap (`[6.1289, 7.6059] s` vs `[5.8073, 8.2088] s`), showing no statistically significant latency difference between the two configurations.
